@@ -1,0 +1,191 @@
+# BlogDev – Backend (.NET 6)
+
+API do **BlogDev** desenvolvida em **.NET 6**, com:
+- Autenticação JWT (registro, login)
+- CRUD de Postagens (somente autor edita/exclui)
+- CRUD de Usuários (somente **ADMIN**)
+- PostgreSQL + Entity Framework Core (migrations)
+
+---
+
+## Requisitos
+
+### Para rodar com Docker (recomendado)
+- Docker
+- Docker Compose (v2)
+
+### Para rodar local
+- .NET 6 SDK
+- PostgreSQL (local) **ou** Postgres via Docker
+
+---
+
+## Estrutura esperada do projeto
+
+> Este README considera que você está dentro do repositório do backend (`backend_blog/`) e que existem:
+- `Dockerfile`
+- `docker-compose.yml`
+- `Program.cs`
+- `appsettings.Development.json` (para rodar local)
+- `Migrations/` (EF Core)
+
+---
+
+# ✅ Rodando com Docker (API + Banco)
+
+## 1) Subir tudo
+Na pasta do backend:
+
+```bash
+docker compose up --build
+```
+
+Isso irá subir:
+- **PostgreSQL** (container `blogdev_db`)
+- **API** (container `blogdev_api`)
+- Aplicar **migrations** automaticamente
+- Criar **usuário ADMIN** automaticamente (seed) se não existir nenhum ADMIN
+
+## 2) Acessos
+- **API:** http://localhost:5000  
+- **PostgreSQL:** `localhost:5432`
+
+Credenciais padrão do Postgres (conforme `docker-compose.yml`):
+- **Database:** `blogdev` (ou o nome definido no compose)
+- **User:** `blogdev`
+- **Password:** `blogdev`
+
+## 3) Admin seed (automático)
+Ao subir a API, se não existir nenhum usuário com role `ADMIN`, será criado:
+
+- **Email:** `admin@blogdev.com`
+- **Senha:** `Admin@123`
+
+## 4) Parar e remover containers
+Parar:
+
+```bash
+docker compose down
+```
+
+Parar **e apagar o volume do banco** (zera tudo):
+
+```bash
+docker compose down -v
+```
+
+---
+
+# ✅ Rodando localmente (dotnet run)
+
+## Opção A (Recomendado): Postgres via Docker + API local
+
+### 1) Suba só o banco com Docker
+Na pasta do backend:
+
+```bash
+docker compose up -d db
+```
+
+### 2) Configure o `appsettings.Development.json`
+Crie/ajuste o arquivo `appsettings.Development.json` na raiz do backend:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=blogdb;Username=postgres;Password=admin"
+  },
+  "Jwt": {
+    "Key": "CHAVE_SUPER_SECRETA_123456"
+  },
+  "SeedAdmin": {
+    "Email": "admin@blogdev.com",
+    "Password": "Admin@123"
+  }
+}
+```
+
+### 3) Rode a API
+```bash
+dotnet restore
+dotnet run
+```
+
+API em:
+- http://localhost:5000
+
+---
+
+## Opção B: Postgres local instalado (sem Docker)
+
+1) Garanta que seu PostgreSQL local está rodando e crie um database (ex: `blogdev`)
+2) Ajuste a connection string no `appsettings.Development.json`
+3) Rode:
+
+```bash
+dotnet restore
+dotnet run
+```
+
+---
+
+
+# Autenticação (JWT) – como usar a API
+
+## 1) Registrar usuário
+`POST /api/auth/register`
+
+Body (exemplo):
+```json
+{
+  "name": "Marques",
+  "email": "marques@gmail.com",
+  "password": "123456"
+}
+```
+
+## 2) Login
+`POST /api/auth/login`
+
+Body:
+```json
+{
+  "email": "admin@blogdev.com",
+  "password": "Admin@123"
+}
+```
+
+Resposta:
+```json
+{
+  "token": "JWT_AQUI",
+  "user": {
+    "id": "guid",
+    "name": "Administrador",
+    "email": "admin@blogdev.com",
+    "role": "ADMIN"
+  }
+}
+```
+
+## 3) Usar token nas rotas protegidas
+Nas rotas que exigem autenticação, envie o header:
+
+```
+Authorization: Bearer <SEU_TOKEN>
+```
+
+---
+
+## Porta ocupada
+Se as portas `5000` ou `5432` já estiverem em uso, altere no `docker-compose.yml`.
+
+---
+
+## Pronto ✅
+Se você conseguiu:
+- subir com Docker (`docker compose up --build`)
+- logar com `admin@blogdev.com / Admin@123`
+- usar a API em `http://localhost:5000`
+
+então o backend está operacional.
