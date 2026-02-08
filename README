@@ -78,7 +78,7 @@ docker compose down -v
 
 # ✅ Rodando localmente (dotnet run)
 
-## Opção A (Recomendado): Postgres via Docker + API local
+## Opção A: Postgres via Docker + API local
 
 ### 1) Suba só o banco com Docker
 Na pasta do backend:
@@ -93,10 +93,10 @@ Crie/ajuste o arquivo `appsettings.Development.json` na raiz do backend:
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=blogdb;Username=postgres;Password=admin"
+    "DefaultConnection": "Host=localhost;Port=5432;Database=blogdev;Username=blogdev;Password=blogdev"
   },
   "Jwt": {
-    "Key": "CHAVE_SUPER_SECRETA_123456"
+    "Key": "super_secret_blogdev_key_123"
   },
   "SeedAdmin": {
     "Email": "admin@blogdev.com",
